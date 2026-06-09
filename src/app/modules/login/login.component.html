@@ -1,0 +1,71 @@
+<div class="login-wrapper">
+  <div class="login-card">
+
+    <!-- Sign In Form -->
+    <ng-container *ngIf="!isCreatingAccount">
+      <h2>Welcome Back</h2>
+      <p class="subtitle">Sign in to your To-Do List</p>
+
+      <div class="field">
+        <label>Email</label>
+        <input
+          type="email"
+          [(ngModel)]="email"
+          placeholder="you@example.com"
+        />
+      </div>
+
+      <div class="field">
+        <label>Password</label>
+        <input
+          type="password"
+          [(ngModel)]="password"
+          placeholder="Password"
+        />
+      </div>
+
+      <p class="error" *ngIf="errorMessage">{{ errorMessage }}</p>
+
+      <button class="btn-primary" (click)="login()">Sign In</button>
+
+      <p class="switch-text">
+        Don't have an account?
+        <span (click)="isCreatingAccount = true">Create Account</span>
+      </p>
+    </ng-container>
+
+    <!-- Create Account Form -->
+    <ng-container *ngIf="isCreatingAccount">
+      <h2>Create Account</h2>
+      <p class="subtitle">Register to start your To-Do List</p>
+
+      <div class="field">
+        <label>Email</label>
+        <input
+          type="email"
+          [(ngModel)]="email"
+          placeholder="you@example.com"
+        />
+      </div>
+
+      <div class="field">
+        <label>Password</label>
+        <input
+          type="password"
+          [(ngModel)]="password"
+          placeholder="Password"
+        />
+      </div>
+
+      <p class="error" *ngIf="errorMessage">{{ errorMessage }}</p>
+
+      <button class="btn-primary" (click)="signup()">Create Account</button>
+
+      <p class="switch-text">
+        Already have an account?
+        <span (click)="isCreatingAccount = false">Sign In</span>
+      </p>
+    </ng-container>
+
+  </div>
+</div>

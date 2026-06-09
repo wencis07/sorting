@@ -1,2 +1,7 @@
-<h1>Task Manager</h1>
-<app-todolist></app-todolist>
+<ng-container *ngIf="authService.currentUser$ | async as user; else loginPage">
+  <app-todolist></app-todolist>
+</ng-container>
+
+<ng-template #loginPage>
+  <app-login></app-login>
+</ng-template>

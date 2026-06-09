@@ -1,51 +1,141 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
-import { Todo } from 'src/app/models/todo';
+import { Todo } from '../../models/todo';
+import { TodoService } from '../../todo.service';
+import { AuthService } from '../../auth.service';
 
 @Component({
   selector: 'app-todolist',
   templateUrl: './todolist.component.html',
-  styleUrls: ['./todolist.component.css'],
+  styleUrls: ['./todolist.component.css']
 })
 export class TodolistComponent implements OnInit {
+
   todos: Todo[] = [];
-
-  constructor(private formBuilder: FormBuilder) {}
-
   taskForm: any;
+  filter: 'all' | 'active' | 'done' = 'all';
+  sortOrder: 'newest' | 'oldest' = 'newest';
+  searchQuery = '';
+
+  constructor(
+    private formBuilder: FormBuilder,
+    private todoService: TodoService,
+    public authService: AuthService
+  ) {}
 
   ngOnInit(): void {
-    const savedtodos = localStorage.getItem('todos');
-    this.todos = savedtodos ? JSON.parse(savedtodos) : [];
+    this.todoService.getTodos().subscribe({
+      next: (todos: Todo[]) => {
+        this.todos = todos;
+      },
+      error: (err) => {
+        console.error('Firestore error:', err);
+      }
+    });
 
     this.taskForm = this.formBuilder.group({
       title: '',
-      description: '',
+      date: '',
+      priority: 'Medium',
+      imageUrl: ''
     });
   }
 
-  add(values: any) {
-    const newId = new Date().toISOString();
-
-    const newTodo: Todo = {
-      id: newId,
-      title: values.title,
-      description: values.description,
-      date: new Date().toISOString().substring(0, 10),
-    };
-
-    this.todos.push(newTodo);
-
-    localStorage.setItem('todos', JSON.stringify(this.todos));
+  get totalTasks(): number { return this.todos.length; }
+  get activeTasks(): number { return this.todos.filter(t => !t.done).length; }
+  get doneTasks(): number { return this.todos.filter(t => t.done).length; }
+  get overdueTasks(): number {
+    const today = new Date().toISOString().split('T')[0];
+    return this.todos.filter(t => !t.done && t.date < today).length;
   }
 
-  delete(i: string): void {
-    const index = this.todos.findIndex((todo) => todo.id === i);
+  get filteredTodos(): Todo[] {
+    let list = [...this.todos];
 
-    if (index !== -1) {
-      this.todos.splice(index, 1);
+    if (this.filter === 'active') list = list.filter(t => !t.done);
+    else if (this.filter === 'done') list = list.filter(t => t.done);
+
+    if (this.searchQuery.trim()) {
+      const q = this.searchQuery.toLowerCase();
+      list = list.filter(t => t.title.toLowerCase().includes(q));
     }
 
-    localStorage.setItem('todos', JSON.stringify(this.todos));
+    list.sort((a, b) =>
+      this.sortOrder === 'newest'
+        ? b.id.localeCompare(a.id)
+        : a.id.localeCompare(b.id)
+    );
+
+    return list;
+  }
+
+  isOverdue(todo: Todo): boolean {
+    const today = new Date().toISOString().split('T')[0];
+    return !todo.done && !!todo.date && todo.date < today;
+  }
+
+  toLower(value: string): string {
+    return value ? value.toLowerCase() : '';
+  }
+
+  add(values: any): void {
+  if (!values.title) return;
+
+  const today = new Date().toISOString().split('T')[0];
+  let status = 'Active';
+
+  if (values.date && values.date < today) {
+    status = 'Overdue';
+  }
+
+  const newTodo: Omit<Todo, 'id'> = {
+    uid: '',
+    title: values.title,
+    date: values.date,
+    priority: values.priority,
+    imageUrl: values.imageUrl,
+    done: false,
+    status: status
+  };
+
+  this.todoService.addTodo(newTodo);
+  this.taskForm.patchValue({ title: '', date: '', priority: 'Medium', imageUrl: '' });
+}
+
+  markDone(id: string): void {
+  const todo = this.todos.find(t => t.id === id);
+  if (todo) {
+    const today = new Date().toISOString().split('T')[0];
+    let status = 'Active';
+
+    if (!todo.done) {
+      status = 'Done';
+    } else if (todo.date && todo.date < today) {
+      status = 'Overdue';
+    }
+
+    this.todoService.updateTodo(id, {
+      done: !todo.done,
+      status: status
+    });
+  }
+}
+
+  delete(id: string): void {
+    this.todoService.deleteTodo(id);
+  }
+
+  editTodo(todo: Todo): void {
+    this.taskForm.patchValue({
+      title: todo.title,
+      date: todo.date,
+      priority: todo.priority,
+      imageUrl: todo.imageUrl
+    });
+    this.delete(todo.id);
+  }
+
+  signOut(): void {
+    this.authService.logout();
   }
 }

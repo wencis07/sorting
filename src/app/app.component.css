@@ -1,0 +1,19 @@
+.page-container {
+  max-width: 1400px;
+  margin: 40px auto;
+  padding: 20px;
+}
+
+h3 {
+  color: #6b7280;
+  font-weight: 500;
+  margin-bottom: 10px;
+  font-family: 'Inter', sans-serif;
+}
+
+h1 {
+  font-size: 36px;
+  margin-bottom: 25px;
+  color: #111827;
+  font-family: 'Inter', sans-serif;
+}

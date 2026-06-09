@@ -1,18 +1,111 @@
-<div class="app-wrapper">
-  <h1>Jive Neo Appointment </h1>
+<div class="top-bar">
+  <span>{{ (authService.currentUser$ | async)?.email }}</span>
+  <button class="btn-signout" (click)="signOut()">Sign Out</button>
+</div>
 
-  <form class="container" [formGroup]="taskForm" (ngSubmit)="add(taskForm.value)">
-    <input
-      formControlName="title"
-      placeholder="Appointment Description"
-    />
+<div class="stats">
+  <div class="card">
+    <h3>Total</h3>
+    <p>{{ totalTasks }}</p>
+  </div>
+  <div class="card">
+    <h3>Active</h3>
+    <p>{{ activeTasks }}</p>
+  </div>
+  <div class="card">
+    <h3>Done</h3>
+    <p>{{ doneTasks }}</p>
+  </div>
+  <div class="card">
+    <h3>Overdue</h3>
+    <p>{{ overdueTasks }}</p>
+  </div>
+</div>
+
+<form class="task-form" [formGroup]="taskForm" (ngSubmit)="add(taskForm.value)">
+  <div class="field">
+    <label>Task</label>
+    <input formControlName="title" placeholder="Appointment Description" />
+  </div>
+  <div class="field">
+    <label>Date</label>
+    <input type="date" formControlName="date" />
+  </div>
+  <div class="field">
+    <label>Priority</label>
+    <select formControlName="priority">
+      <option>Low</option>
+      <option>Medium</option>
+      <option>High</option>
+    </select>
+  </div>
+  <div class="field">
+    <label>Image URL</label>
+    <input formControlName="imageUrl" placeholder="https://example.com/image.jpg" />
+  </div>
+  <div class="field button-field">
+    <label>&nbsp;</label>
     <button type="submit">Add</button>
-  </form>
+  </div>
+</form>
 
-  <ul>
-    <li *ngFor="let todo of todos">
-      <span>{{ todo.id }} • {{ todo.title }} • {{ todo.date }}</span>
-      <button (click)="delete(todo.id)">Delete</button>
-    </li>
-  </ul>
+<div class="image-preview-container" *ngIf="taskForm.value.imageUrl">
+  <img [src]="taskForm.value.imageUrl" class="preview-img" alt="Image preview" />
+  <span class="preview-label">Image preview</span>
+</div>
+
+<div class="search-sort-bar">
+  <input
+    class="search-input"
+    (input)="searchQuery = $any($event.target).value"
+    placeholder="Search tasks"
+  />
+  <select (change)="sortOrder = $any($event.target).value">
+    <option value="newest">Newest</option>
+    <option value="oldest">Oldest</option>
+  </select>
+</div>
+
+<h2 class="section-title">To do</h2>
+
+<div class="todo-list">
+  <div class="todo-item" *ngFor="let todo of filteredTodos">
+
+    <input type="checkbox" [checked]="todo.done" (change)="markDone(todo.id)" />
+
+    <img
+      *ngIf="todo.imageUrl"
+      [src]="todo.imageUrl"
+      class="todo-thumb"
+      alt="task image"
+    />
+    <div *ngIf="!todo.imageUrl" class="todo-thumb-placeholder"></div>
+
+    <div class="todo-info">
+      <strong>{{ todo.title }}</strong>
+      <span class="todo-meta">
+        {{ todo.date }} · {{ toLower(todo.priority) }} priority
+      </span>
+      <div class="status-bar">
+        <div
+          class="status-fill"
+          [ngClass]="{
+            'fill-done': todo.done,
+            'fill-overdue': !todo.done && isOverdue(todo),
+            'fill-active': !todo.done && !isOverdue(todo)
+          }"
+        >
+          <span *ngIf="todo.done" class="status-label">Done</span>
+          <span *ngIf="isOverdue(todo)" class="status-label">Overdue</span>
+          <span *ngIf="!todo.done && !isOverdue(todo)" class="status-label">Active</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="todo-actions">
+      <button class="btn-edit" (click)="editTodo(todo)">Edit</button>
+      <button class="btn-delete" (click)="delete(todo.id)">✕</button>
+    </div>
+
+  </div>
 </div>
