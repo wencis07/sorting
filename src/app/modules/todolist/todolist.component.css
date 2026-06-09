@@ -1,0 +1,108 @@
+/* Reset */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Center Everything */
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: #f5f7fa;
+
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  padding: 20px;
+}
+
+/* Main Card */
+.app-wrapper {
+  width: 100%;
+  max-width: 550px;
+
+  background: #fff;
+  border-radius: 12px;
+  padding: 24px;
+
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+}
+
+/* Smaller Title */
+h1 {
+  text-align: center;
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 20px;
+}
+
+/* Form */
+.container {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+/* Input */
+.container input {
+  flex: 1;
+  height: 40px;
+  padding: 0 12px;
+
+  border: 1px solid #ddd;
+  border-radius: 8px;
+
+  font-size: 14px;
+}
+
+/* Add Button */
+.container button {
+  height: 40px;
+  padding: 0 16px;
+
+  border: none;
+  border-radius: 8px;
+
+  background: #22c55e;
+  color: white;
+
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* List */
+ul {
+  list-style: none;
+}
+
+/* Appointment Item */
+li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  padding: 12px;
+  margin-bottom: 8px;
+
+  border: 1px solid #eee;
+  border-radius: 8px;
+
+  font-size: 14px;
+  color: #444;
+}
+
+/* Delete Button */
+li button {
+  border: none;
+  background: #ef4444;
+  color: white;
+
+  padding: 6px 10px;
+  border-radius: 6px;
+
+  font-size: 12px;
+  cursor: pointer;
+}

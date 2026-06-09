@@ -1,0 +1,18 @@
+<div class="app-wrapper">
+  <h1>Jive Neo Appointment </h1>
+
+  <form class="container" [formGroup]="taskForm" (ngSubmit)="add(taskForm.value)">
+    <input
+      formControlName="title"
+      placeholder="Appointment Description"
+    />
+    <button type="submit">Add</button>
+  </form>
+
+  <ul>
+    <li *ngFor="let todo of todos">
+      <span>{{ todo.id }} • {{ todo.title }} • {{ todo.date }}</span>
+      <button (click)="delete(todo.id)">Delete</button>
+    </li>
+  </ul>
+</div>
