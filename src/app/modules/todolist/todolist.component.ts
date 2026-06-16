@@ -13,7 +13,7 @@ export class TodolistComponent implements OnInit {
 
   todos: Todo[] = [];
   taskForm: any;
-  filter: 'all' | 'active' | 'done' = 'all';
+  filter: 'all' | 'active' | 'done' | 'overdue' = 'all';
   sortOrder: 'newest' | 'oldest' = 'newest';
   searchQuery = '';
 
@@ -32,7 +32,7 @@ export class TodolistComponent implements OnInit {
         console.error('Firestore error:', err);
       }
     });
-
+    
     this.taskForm = this.formBuilder.group({
       title: '',
       date: '',
@@ -41,19 +41,29 @@ export class TodolistComponent implements OnInit {
     });
   }
 
-  get totalTasks(): number { return this.todos.length; }
-  get activeTasks(): number { return this.todos.filter(t => !t.done).length; }
-  get doneTasks(): number { return this.todos.filter(t => t.done).length; }
-  get overdueTasks(): number {
-    const today = new Date().toISOString().split('T')[0];
-    return this.todos.filter(t => !t.done && t.date < today).length;
+  get today(): string {
+    return new Date().toISOString().split('T')[0];
   }
+
+  isOverdue(todo: Todo): boolean {
+    return !todo.done && !!todo.date && todo.date < this.today;
+  }
+
+  get totalTasks(): number { return this.todos.length; }
+  get activeTasks(): number { return this.todos.filter(t => !t.done && !this.isOverdue(t)).length; }
+  get doneTasks(): number { return this.todos.filter(t => t.done).length; }
+  get overdueTasks(): number { return this.todos.filter(t => this.isOverdue(t)).length; }
 
   get filteredTodos(): Todo[] {
     let list = [...this.todos];
 
-    if (this.filter === 'active') list = list.filter(t => !t.done);
-    else if (this.filter === 'done') list = list.filter(t => t.done);
+    if (this.filter === 'active') {
+      list = list.filter(t => !t.done && !this.isOverdue(t));
+    } else if (this.filter === 'done') {
+      list = list.filter(t => t.done);
+    } else if (this.filter === 'overdue') {
+      list = list.filter(t => this.isOverdue(t));
+    }
 
     if (this.searchQuery.trim()) {
       const q = this.searchQuery.toLowerCase();
@@ -69,57 +79,51 @@ export class TodolistComponent implements OnInit {
     return list;
   }
 
-  isOverdue(todo: Todo): boolean {
-    const today = new Date().toISOString().split('T')[0];
-    return !todo.done && !!todo.date && todo.date < today;
-  }
-
   toLower(value: string): string {
     return value ? value.toLowerCase() : '';
   }
 
   add(values: any): void {
-  if (!values.title) return;
+    if (!values.title) return;
 
-  const today = new Date().toISOString().split('T')[0];
-  let status = 'Active';
-
-  if (values.date && values.date < today) {
-    status = 'Overdue';
-  }
-
-  const newTodo: Omit<Todo, 'id'> = {
-    uid: '',
-    title: values.title,
-    date: values.date,
-    priority: values.priority,
-    imageUrl: values.imageUrl,
-    done: false,
-    status: status
-  };
-
-  this.todoService.addTodo(newTodo);
-  this.taskForm.patchValue({ title: '', date: '', priority: 'Medium', imageUrl: '' });
-}
-
-  markDone(id: string): void {
-  const todo = this.todos.find(t => t.id === id);
-  if (todo) {
-    const today = new Date().toISOString().split('T')[0];
+    const today = this.today;
     let status = 'Active';
-
-    if (!todo.done) {
-      status = 'Done';
-    } else if (todo.date && todo.date < today) {
+    if (values.date && values.date < today) {
       status = 'Overdue';
     }
 
-    this.todoService.updateTodo(id, {
-      done: !todo.done,
+    const newTodo: Omit<Todo, 'id'> = {
+      uid: '',
+      title: values.title,
+      date: values.date,
+      priority: values.priority,
+      imageUrl: values.imageUrl,
+      done: false,
       status: status
-    });
+    };
+
+    this.todoService.addTodo(newTodo);
+    this.taskForm.patchValue({ title: '', date: '', priority: 'Medium', imageUrl: '' });
   }
-}
+
+  markDone(id: string): void {
+    const todo = this.todos.find(t => t.id === id);
+    if (todo) {
+      const today = this.today;
+      let status = 'Active';
+
+      if (!todo.done) {
+        status = 'Done';
+      } else if (todo.date && todo.date < today) {
+        status = 'Overdue';
+      }
+
+      this.todoService.updateTodo(id, {
+        done: !todo.done,
+        status: status
+      });
+    }
+  }
 
   delete(id: string): void {
     this.todoService.deleteTodo(id);
